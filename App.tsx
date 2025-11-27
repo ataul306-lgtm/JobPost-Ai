@@ -64,8 +64,8 @@ const App: React.FC = () => {
               <MessageCircle className="text-white w-5 h-5" />
             </div>
             <div>
-              <h1 className="font-bold text-xl text-slate-900 tracking-tight leading-none">JobPost AI</h1>
-              <p className="text-xs text-slate-500 font-medium">Viral Comment Generator</p>
+              <h1 className="font-bold text-xl text-slate-900 tracking-tight leading-none">JobPost AI 🇺🇸</h1>
+              <p className="text-xs text-slate-500 font-medium">USA Job Post Comment Generator</p>
             </div>
           </div>
           <a href="#" className="text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors hidden sm:block">
@@ -224,7 +224,7 @@ const App: React.FC = () => {
               
               <CommentGroup 
                 title="Keyboard Fight Replies (10)" 
-                description="Winning arguments & Trust building"
+                description="Polite, professional, but strong"
                 comments={results.keyboardFight}
                 colorClass="bg-rose-500"
                 icon={<ShieldAlert size={20} />}
