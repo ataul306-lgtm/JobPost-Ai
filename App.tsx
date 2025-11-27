@@ -10,7 +10,10 @@ import {
   HelpCircle, 
   MousePointerClick, 
   Loader2,
-  Key
+  Key,
+  Settings,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { generateComments } from './services/geminiService';
 import { CommentData, Platform, OFFER_EXAMPLES } from './types';
@@ -23,6 +26,10 @@ const App: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<CommentData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  
+  // UI States
+  const [showSettings, setShowSettings] = useState(false);
+  const [showKey, setShowKey] = useState(false);
 
   const handleGenerate = useCallback(async () => {
     if (!offerType.trim()) {
@@ -83,33 +90,57 @@ const App: React.FC = () => {
         {/* Hero / Input Section */}
         <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden mb-10">
           <div className="p-6 md:p-8">
-            <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-              <Sparkles className="text-amber-500 fill-amber-500/20" />
-              Generate USA Job Engagement
-            </h2>
+            
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
+              <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                <Sparkles className="text-amber-500 fill-amber-500/20" />
+                Generate USA Job Engagement
+              </h2>
+              
+              <button
+                onClick={() => setShowSettings(!showSettings)}
+                className={`flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-lg transition-colors border ${
+                  showSettings 
+                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200' 
+                    : 'text-slate-500 hover:text-indigo-600 border-transparent hover:bg-slate-50'
+                }`}
+              >
+                <Settings className="w-4 h-4" />
+                {showSettings ? 'Hide API Settings' : 'Configure API Key'}
+              </button>
+            </div>
 
             <div className="grid grid-cols-1 gap-6 mb-6">
               
-              {/* API Key Input */}
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                <label htmlFor="apiKey" className="block text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                  <Key className="w-4 h-4 text-indigo-500" />
-                  Gemini API Key (Optional)
-                </label>
-                <div className="relative">
-                  <input
-                    type="password"
-                    id="apiKey"
-                    value={apiKey}
-                    onChange={(e) => setApiKey(e.target.value)}
-                    placeholder="Enter your Gemini API key to override default..."
-                    className="block w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow text-slate-900 placeholder-slate-400 text-sm"
-                  />
+              {/* Collapsible API Key Input */}
+              {showSettings && (
+                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 animate-fade-in">
+                  <label htmlFor="apiKey" className="block text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
+                    <Key className="w-4 h-4 text-indigo-500" />
+                    Gemini API Key (Optional)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showKey ? "text" : "password"}
+                      id="apiKey"
+                      value={apiKey}
+                      onChange={(e) => setApiKey(e.target.value)}
+                      placeholder="Enter your Gemini API key to override default..."
+                      className="block w-full px-4 py-2 pr-10 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow text-slate-900 placeholder-slate-400 text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowKey(!showKey)}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                    >
+                      {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                   <p className="mt-2 text-xs text-slate-500">
                     Leave blank to use the system default key if configured. Your key is never stored permanently.
                   </p>
                 </div>
-              </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Input: Offer Type */}
