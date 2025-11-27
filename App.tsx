@@ -9,7 +9,8 @@ import {
   Zap, 
   HelpCircle, 
   MousePointerClick, 
-  Loader2
+  Loader2,
+  Key
 } from 'lucide-react';
 import { generateComments } from './services/geminiService';
 import { CommentData, Platform, OFFER_EXAMPLES } from './types';
@@ -18,6 +19,7 @@ import CommentGroup from './components/CommentGroup';
 const App: React.FC = () => {
   const [offerType, setOfferType] = useState('');
   const [platform, setPlatform] = useState<Platform>(Platform.Facebook);
+  const [apiKey, setApiKey] = useState('');
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<CommentData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +35,7 @@ const App: React.FC = () => {
     setResults(null);
 
     try {
-      const data = await generateComments(offerType, platform);
+      const data = await generateComments(offerType, platform, apiKey);
       setResults(data);
     } catch (err) {
       if (err instanceof Error) {
@@ -44,7 +46,7 @@ const App: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [offerType, platform]);
+  }, [offerType, platform, apiKey]);
 
   const handleExampleClick = (example: string) => {
     setOfferType(example);
@@ -64,8 +66,10 @@ const App: React.FC = () => {
               <MessageCircle className="text-white w-5 h-5" />
             </div>
             <div>
-              <h1 className="font-bold text-xl text-slate-900 tracking-tight leading-none">JobPost AI 🇺🇸</h1>
-              <p className="text-xs text-slate-500 font-medium">USA Job Post Comment Generator</p>
+              <h1 className="font-bold text-xl text-slate-900 tracking-tight leading-none flex items-center gap-2">
+                JobPost AI 🇺🇸 <span className="text-xs font-normal bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">USA Edition</span>
+              </h1>
+              <p className="text-xs text-slate-500 font-medium">High-Conversion Comment Generator</p>
             </div>
           </div>
           <a href="#" className="text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors hidden sm:block">
@@ -81,64 +85,88 @@ const App: React.FC = () => {
           <div className="p-6 md:p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
               <Sparkles className="text-amber-500 fill-amber-500/20" />
-              Generate Engagement
+              Generate USA Job Engagement
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-              {/* Input: Offer Type */}
-              <div className="space-y-2">
-                <label htmlFor="offer" className="block text-sm font-semibold text-slate-700">
-                  1. What's the offer type?
+            <div className="grid grid-cols-1 gap-6 mb-6">
+              
+              {/* API Key Input */}
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                <label htmlFor="apiKey" className="block text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
+                  <Key className="w-4 h-4 text-indigo-500" />
+                  Gemini API Key (Optional)
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Briefcase className="h-5 w-5 text-slate-400" />
-                  </div>
                   <input
-                    type="text"
-                    id="offer"
-                    value={offerType}
-                    onChange={(e) => setOfferType(e.target.value)}
-                    placeholder="e.g. Remote Data Entry"
-                    className="block w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow text-slate-900 placeholder-slate-400"
+                    type="password"
+                    id="apiKey"
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                    placeholder="Enter your Gemini API key to override default..."
+                    className="block w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow text-slate-900 placeholder-slate-400 text-sm"
                   />
-                </div>
-                
-                {/* Chips */}
-                <div className="flex flex-wrap gap-2 mt-3">
-                  {OFFER_EXAMPLES.slice(0, 5).map((ex) => (
-                    <button
-                      key={ex}
-                      onClick={() => handleExampleClick(ex)}
-                      className="text-xs bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 px-3 py-1.5 rounded-full border border-slate-200 transition-colors"
-                    >
-                      {ex}
-                    </button>
-                  ))}
+                  <p className="mt-2 text-xs text-slate-500">
+                    Leave blank to use the system default key if configured. Your key is never stored permanently.
+                  </p>
                 </div>
               </div>
 
-              {/* Input: Platform */}
-              <div className="space-y-2">
-                <label htmlFor="platform" className="block text-sm font-semibold text-slate-700">
-                  2. Which platform?
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {Object.values(Platform).map((p) => (
-                    <button
-                      key={p}
-                      onClick={() => setPlatform(p)}
-                      className={`
-                        flex items-center justify-center px-4 py-3 rounded-lg border text-sm font-medium transition-all
-                        ${platform === p 
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-md scale-[1.02]' 
-                          : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:bg-slate-50'
-                        }
-                      `}
-                    >
-                      {p}
-                    </button>
-                  ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Input: Offer Type */}
+                <div className="space-y-2">
+                  <label htmlFor="offer" className="block text-sm font-semibold text-slate-700">
+                    1. What's the offer type?
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Briefcase className="h-5 w-5 text-slate-400" />
+                    </div>
+                    <input
+                      type="text"
+                      id="offer"
+                      value={offerType}
+                      onChange={(e) => setOfferType(e.target.value)}
+                      placeholder="e.g. Remote Data Entry"
+                      className="block w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow text-slate-900 placeholder-slate-400"
+                    />
+                  </div>
+                  
+                  {/* Chips */}
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    {OFFER_EXAMPLES.slice(0, 5).map((ex) => (
+                      <button
+                        key={ex}
+                        onClick={() => handleExampleClick(ex)}
+                        className="text-xs bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 px-3 py-1.5 rounded-full border border-slate-200 transition-colors"
+                      >
+                        {ex}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Input: Platform */}
+                <div className="space-y-2">
+                  <label htmlFor="platform" className="block text-sm font-semibold text-slate-700">
+                    2. Which platform?
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {Object.values(Platform).map((p) => (
+                      <button
+                        key={p}
+                        onClick={() => setPlatform(p)}
+                        className={`
+                          flex items-center justify-center px-4 py-3 rounded-lg border text-sm font-medium transition-all
+                          ${platform === p 
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-md scale-[1.02]' 
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:bg-slate-50'
+                          }
+                        `}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -223,7 +251,7 @@ const App: React.FC = () => {
               />
               
               <CommentGroup 
-                title="Keyboard Fight Replies (10)" 
+                title="Keyboard Fight Winning (10)" 
                 description="Polite, professional, but strong"
                 comments={results.keyboardFight}
                 colorClass="bg-rose-500"

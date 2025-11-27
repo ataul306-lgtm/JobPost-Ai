@@ -1,9 +1,6 @@
 import { GoogleGenAI, Type, Schema } from "@google/genai";
 import { Platform, CommentData } from "../types";
 
-// Initialize Gemini Client
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-
 const commentSchema: Schema = {
   type: Type.OBJECT,
   properties: {
@@ -36,7 +33,17 @@ const commentSchema: Schema = {
   required: ["viral", "curiosity", "softCTA", "keyboardFight", "followUp"]
 };
 
-export const generateComments = async (offerType: string, platform: Platform): Promise<CommentData> => {
+export const generateComments = async (offerType: string, platform: Platform, apiKey?: string): Promise<CommentData> => {
+  // Use provided key or fallback to environment variable
+  const finalApiKey = apiKey || process.env.API_KEY;
+
+  if (!finalApiKey) {
+    throw new Error("API Key is missing. Please enter your Gemini API Key.");
+  }
+
+  // Initialize client dynamically with the specific key
+  const ai = new GoogleGenAI({ apiKey: finalApiKey });
+
   const prompt = `
     You are a world-class expert social media copywriter specializing in the USA job market. 
     
@@ -45,8 +52,8 @@ export const generateComments = async (offerType: string, platform: Platform): P
     Context:
     - Offer Type: "${offerType}"
     - Platform: "${platform}"
-    - Target Audience: Job seekers in the USA.
-    - Goal: Drive engagement and conversions (applications/DMs).
+    - Target Audience: Job seekers in the USA (United States).
+    - Goal: Drive engagement and conversions (applications/DMs) while handling skepticism professionally.
     
     Requirements:
     1. Tone should be perfectly adapted to ${platform}:
@@ -54,13 +61,14 @@ export const generateComments = async (offerType: string, platform: Platform): P
        - TikTok/Instagram/YouTube: Visual, trendy, using relevant emojis.
        - Reddit: Authentic, skeptical but interested.
        - Facebook: Community-focused, relatable.
-    2. All content must be optimized for USA job-post conversions (American English).
-    3. Generate EXACTLY the following counts:
-       - 50 Viral Comments (Short, punchy, relatable).
-       - 20 Curiosity Comments (Teasers, hooks).
-       - 10 Soft CTA Comments (Encouraging DMs or link clicks without being spammy).
-       - 10 "Keyboard Fight Winning" Replies (Polite, professional, but strong replies to skeptics or rude comments).
-       - 10 Human-Like Follow-Up Comments (To bump the post later).
+    2. All content must be optimized for USA job-post conversions (American English idioms and spelling).
+    3. Generate EXACTLY the following counts and styles:
+    
+       - **50 Viral Comments**: Short, punchy, relatable, and high-energy. Things people say to boost the algorithm or express excitement.
+       - **20 Curiosity Comments**: Teasers, hooks, questions that make others want to click "See more" or DM.
+       - **10 Soft CTA Comments**: Gentle nudges. "How do I apply?", "Sent you a DM", "Is this still open?".
+       - **10 'Keyboard Fight Winning' Replies**: Polite, professional, but STRONG. These are replies to skeptics or haters. They must shut down negativity with class and facts.
+       - **10 Human-Like Follow-Up Comments**: Comments to bump the post 2-3 days later. "Just checking DMs now!", "Still looking for 2 more people!", etc.
     
     Return the result strictly as JSON based on the schema provided.
   `;
@@ -72,7 +80,7 @@ export const generateComments = async (offerType: string, platform: Platform): P
       config: {
         responseMimeType: "application/json",
         responseSchema: commentSchema,
-        temperature: 0.7, // Slight creativity, but focused
+        temperature: 0.75, // Slightly higher for viral variety
       },
     });
 
@@ -85,6 +93,6 @@ export const generateComments = async (offerType: string, platform: Platform): P
 
   } catch (error) {
     console.error("Gemini API Error:", error);
-    throw new Error("Failed to generate comments. Please try again.");
+    throw new Error("Failed to generate comments. Please check your API key and try again.");
   }
 };
